@@ -1,0 +1,1328 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>❤️ Te amo ❤️</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            background: #000;
+            overflow: hidden;
+            font-family: Arial, sans-serif;
+        }
+
+        canvas {
+            display: block;
+            width: 100vw;
+            height: 100vh;
+        }
+
+        .info {
+            position: fixed;
+            bottom: 15px;
+            left: 0;
+            right: 0;
+            text-align: center;
+            color: rgba(255, 100, 150, 0.5);
+            font-size: 12px;
+            font-family: monospace;
+            pointer-events: none;
+        }
+
+        .top-image {
+            position: fixed;
+            top: 18px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 11;
+            width: min(220px, calc(100vw - 32px));
+            border-radius: 18px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 140, 180, 0.3);
+            box-shadow: 0 0 22px rgba(255, 80, 150, 0.22);
+            background: rgba(20, 5, 12, 0.35);
+        }
+
+        .top-image img {
+            display: block;
+            width: 100%;
+            height: auto;
+        }
+
+        .music-player {
+            position: fixed;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 10;
+            width: min(520px, calc(100vw - 32px));
+            padding: 14px 18px;
+            border-radius: 999px;
+            background: rgba(20, 5, 12, 0.72);
+            border: 1px solid rgba(255, 120, 170, 0.28);
+            box-shadow: 0 0 24px rgba(255, 80, 150, 0.18), inset 0 0 18px rgba(255, 80, 150, 0.08);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .music-player button {
+            width: 42px;
+            height: 42px;
+            border: 0;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #ff6aa8, #ff9bc1);
+            color: #16060d;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            flex: 0 0 auto;
+            box-shadow: 0 0 18px rgba(255, 110, 170, 0.45);
+        }
+
+        .music-player button:active {
+            transform: scale(0.98);
+        }
+
+        .music-player .track {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            min-width: 0;
+        }
+
+        .music-player .title {
+            color: rgba(255, 215, 230, 0.92);
+            font-size: 12px;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .music-player .bar {
+            width: 100%;
+            accent-color: #ff79b2;
+            cursor: pointer;
+        }
+
+        .music-player .time {
+            display: flex;
+            justify-content: space-between;
+            color: rgba(255, 180, 205, 0.85);
+            font-size: 11px;
+            font-family: monospace;
+        }
+
+        .surprise-btn {
+            position: fixed;
+            left: 50%;
+            bottom: 56px;
+            transform: translateX(-50%);
+            z-index: 12;
+            padding: 10px 20px;
+            border: 1px solid rgba(255, 140, 180, 0.4);
+            border-radius: 999px;
+            background: rgba(20, 5, 12, 0.72);
+            color: rgba(255, 220, 235, 0.95);
+            font-size: 13px;
+            font-family: monospace;
+            letter-spacing: 0.04em;
+            cursor: pointer;
+            box-shadow: 0 0 18px rgba(255, 90, 150, 0.35);
+            animation: surprisePulse 2.4s ease-in-out infinite;
+        }
+
+        .surprise-btn:active {
+            transform: translateX(-50%) scale(0.97);
+        }
+
+        @keyframes surprisePulse {
+            0%, 100% { box-shadow: 0 0 14px rgba(255, 90, 150, 0.3); }
+            50% { box-shadow: 0 0 26px rgba(255, 90, 150, 0.6); }
+        }
+
+        .game-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: rgba(5, 2, 5, 0.88);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+        }
+
+        .game-overlay.hidden {
+            display: none;
+        }
+
+        .close-modal {
+            position: fixed;
+            top: 16px;
+            right: 16px;
+            z-index: 60;
+            width: 30px;
+            height: 30px;
+            border: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            color: rgba(255, 225, 236, 0.9);
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .game-card {
+            position: relative;
+            width: min(420px, 100%);
+            max-height: 86vh;
+            overflow-y: auto;
+            padding: 26px 22px;
+            border-radius: 24px;
+            background: rgba(18, 4, 11, 0.92);
+            border: 1px solid rgba(255, 130, 175, 0.3);
+            box-shadow: 0 0 36px rgba(255, 80, 150, 0.25), inset 0 0 22px rgba(255, 80, 150, 0.08);
+            color: rgba(255, 225, 236, 0.95);
+            font-family: monospace;
+            text-align: center;
+        }
+
+        .game-card h2 {
+            font-size: 16px;
+            letter-spacing: 0.05em;
+            margin-bottom: 6px;
+        }
+
+        .game-card p {
+            font-size: 12px;
+            color: rgba(255, 200, 220, 0.75);
+            line-height: 1.5;
+        }
+
+        .game-score {
+            margin: 10px 0;
+            font-size: 13px;
+            color: #ff9bc1;
+            font-weight: 700;
+        }
+
+        .runner-area {
+            position: relative;
+            width: 100%;
+            height: 240px;
+            margin-top: 12px;
+            border-radius: 16px;
+            overflow: hidden;
+            background: linear-gradient(
+                180deg,
+                #1a0a2e 0%,
+                #6b1a5a 12%,
+                #c0394b 28%,
+                #e8672a 48%,
+                #f4a240 65%,
+                #f9c86a 78%,
+                #c06030 90%,
+                #6b2010 100%
+            );
+            border: 1px solid rgba(255, 160, 80, 0.4);
+            box-shadow: 0 0 30px rgba(255, 120, 40, 0.2), inset 0 0 40px rgba(200, 60, 20, 0.1);
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+
+        /* Sol del atardecer */
+        .game-sun {
+            position: absolute;
+            bottom: 38px;
+            right: 30px;
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 40% 40%, #fff5a0, #ffcc00 50%, #ff8800);
+            box-shadow:
+                0 0 18px rgba(255, 200, 50, 0.9),
+                0 0 40px rgba(255, 160, 30, 0.5),
+                0 0 70px rgba(255, 120, 0, 0.3);
+            z-index: 1;
+        }
+
+        /* Reflejo del sol en el suelo */
+        .game-sun::after {
+            content: '';
+            position: absolute;
+            bottom: -38px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 14px;
+            height: 38px;
+            background: linear-gradient(180deg, rgba(255,200,50,0.4) 0%, transparent 100%);
+            border-radius: 0 0 8px 8px;
+            filter: blur(3px);
+        }
+
+        /* Nubes de atardecer */
+        .game-cloud {
+            position: absolute;
+            z-index: 1;
+            font-size: 28px;
+            animation: cloudMove linear infinite;
+            filter: blur(0.5px);
+        }
+
+        @keyframes cloudMove {
+            from { transform: translateX(460px); }
+            to   { transform: translateX(-120px); }
+        }
+
+        /* Texto "Te amo Jenifer" — pasa una vez en grande */
+        .love-scroll-track {
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            transform: translateY(-50%);
+            pointer-events: none;
+            z-index: 2;
+            overflow: hidden;
+            white-space: nowrap;
+        }
+
+        .love-scroll-row {
+            display: inline-block;
+            font-family: Georgia, serif;
+            font-style: italic;
+            font-size: 30px;
+            letter-spacing: 0.08em;
+            color: rgba(255, 240, 200, 0.28);
+            text-shadow: 0 0 20px rgba(255, 180, 60, 0.4);
+            animation: lovePass 12s linear 1 forwards;
+            white-space: nowrap;
+        }
+
+        @keyframes lovePass {
+            from { transform: translateX(100vw); }
+            to   { transform: translateX(-120%); }
+        }
+
+        .ground-line {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 38px;
+            background: linear-gradient(180deg, #3d1a08 0%, #251005 100%);
+            border-top: 2px solid rgba(255, 130, 40, 0.5);
+            box-shadow: 0 -4px 16px rgba(255, 100, 20, 0.3);
+            z-index: 3;
+        }
+
+        .ground-line::before {
+            content: '✿ · ✦ · ✿ · ✦ · ✿ · ✦ · ✿ · ✦ · ✿ · ✦ · ✿ · ✦ · ✿ · ✦ · ✿ · ✦';
+            position: absolute;
+            top: -7px;
+            left: 0;
+            font-size: 7px;
+            color: rgba(255, 180, 80, 0.55);
+            white-space: nowrap;
+            letter-spacing: 4px;
+        }
+
+        .player-sprite {
+            position: absolute;
+            left: 22px;
+            bottom: 38px;
+            width: 86px;
+            height: 86px;
+            background-image: url('sprite2.png');
+            background-repeat: no-repeat;
+            background-size: 344px 344px;
+            background-position: 0px -172px;
+            image-rendering: -webkit-optimize-contrast;
+            z-index: 4;
+            transition: transform 0.05s;
+        }
+
+        .player-sprite.hit {
+            filter: drop-shadow(0 0 6px rgba(255, 40, 90, 0.9)) brightness(1.4);
+        }
+
+        .obstacle {
+            position: absolute;
+            bottom: 34px;
+            font-size: 24px;
+            filter: drop-shadow(0 0 5px rgba(150, 90, 200, 0.5));
+            transform: scaleX(-1);
+            z-index: 2;
+        }
+
+        .floating-heart {
+            position: absolute;
+            font-size: 20px;
+            filter: drop-shadow(0 0 6px rgba(255, 100, 160, 0.7));
+            transition: transform 0.3s ease, opacity 0.3s ease;
+            z-index: 2;
+        }
+
+        .floating-heart.caught {
+            transform: scale(1.8);
+            opacity: 0;
+        }
+
+        .game-hud {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 10px 0 2px;
+            font-size: 12px;
+            font-family: monospace;
+            color: rgba(255, 200, 220, 0.9);
+        }
+
+        .lives-display {
+            display: flex;
+            gap: 4px;
+            font-size: 16px;
+            filter: drop-shadow(0 0 4px rgba(255, 80, 150, 0.6));
+        }
+
+        .life-icon {
+            transition: transform 0.2s, opacity 0.3s;
+        }
+
+        .life-icon.lost {
+            opacity: 0.2;
+            transform: scale(0.7);
+        }
+
+        .speed-badge {
+            padding: 2px 8px;
+            border-radius: 999px;
+            background: rgba(180, 60, 255, 0.15);
+            border: 1px solid rgba(180, 60, 255, 0.3);
+            font-size: 10px;
+            color: rgba(200, 150, 255, 0.9);
+            letter-spacing: 0.06em;
+        }
+
+        .game-over-msg {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: rgba(5, 0, 15, 0.75);
+            backdrop-filter: blur(4px);
+            z-index: 20;
+            gap: 10px;
+            border-radius: 16px;
+        }
+
+        .game-over-msg .go-title {
+            font-size: 20px;
+            color: #ff79b2;
+            text-shadow: 0 0 16px rgba(255, 80, 160, 0.7);
+            font-family: monospace;
+            letter-spacing: 0.06em;
+        }
+
+        .game-over-msg .go-sub {
+            font-size: 12px;
+            color: rgba(255, 200, 220, 0.7);
+            font-family: monospace;
+        }
+
+        .retry-btn {
+            padding: 8px 22px;
+            border: 1px solid rgba(255, 140, 180, 0.5);
+            border-radius: 999px;
+            background: rgba(255, 80, 140, 0.2);
+            color: rgba(255, 230, 240, 0.95);
+            font-size: 13px;
+            font-family: monospace;
+            cursor: pointer;
+            letter-spacing: 0.05em;
+            box-shadow: 0 0 14px rgba(255, 80, 140, 0.3);
+        }
+
+        .retry-btn:active { transform: scale(0.96); }
+
+        .game-hint {
+            margin-top: 8px;
+            font-size: 10.5px;
+            color: rgba(255, 190, 210, 0.55);
+            letter-spacing: 0.04em;
+            margin-top: 12px;
+            width: 100%;
+            padding: 13px 0;
+            border: 1px solid rgba(255, 140, 180, 0.5);
+            border-radius: 999px;
+            background: linear-gradient(135deg, rgba(255, 80, 140, 0.25), rgba(255, 140, 180, 0.15));
+            color: rgba(255, 230, 240, 0.95);
+            font-size: 17px;
+            font-family: monospace;
+            letter-spacing: 0.06em;
+            cursor: pointer;
+            box-shadow: 0 0 18px rgba(255, 90, 150, 0.3), inset 0 0 10px rgba(255, 80, 140, 0.1);
+            transition: transform 0.08s, box-shadow 0.08s;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .jump-btn:active {
+            transform: scale(0.96);
+            box-shadow: 0 0 28px rgba(255, 90, 150, 0.55);
+        }
+
+        .game-success {
+            margin-top: 12px;
+            min-height: 16px;
+            font-size: 13px;
+            color: #ff9bc1;
+        }
+
+        .letter-screen {
+            display: none;
+        }
+
+        .letter-screen.visible {
+            display: block;
+            animation: letterIn 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        @keyframes letterIn {
+            from { opacity: 0; transform: translateY(18px) scale(0.96); }
+            to   { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        /* Pétalos flotantes */
+        .petals-bg {
+            position: relative;
+            text-align: center;
+            overflow: hidden;
+            padding: 6px 0 4px;
+            pointer-events: none;
+        }
+
+        .petal {
+            display: inline-block;
+            font-size: 14px;
+            opacity: 0;
+            animation: petalFall linear infinite;
+        }
+
+        @keyframes petalFall {
+            0%   { opacity: 0; transform: translateY(-10px) rotate(0deg); }
+            10%  { opacity: 0.7; }
+            90%  { opacity: 0.5; }
+            100% { opacity: 0; transform: translateY(30px) rotate(180deg); }
+        }
+
+        /* Separador decorativo */
+        .letter-divider {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 14px 0;
+            color: rgba(255, 150, 180, 0.4);
+            font-size: 11px;
+        }
+
+        .letter-divider::before,
+        .letter-divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255, 130, 170, 0.4), transparent);
+        }
+
+        /* Encabezado romántico */
+        .letter-to {
+            font-family: Georgia, serif;
+            font-style: italic;
+            font-size: 13px;
+            color: rgba(255, 180, 200, 0.7);
+            margin-bottom: 4px;
+            letter-spacing: 0.06em;
+        }
+
+        .letter-title {
+            font-family: Georgia, serif;
+            font-size: 22px;
+            font-weight: normal;
+            font-style: italic;
+            color: #fff;
+            text-shadow: 0 0 20px rgba(255, 120, 160, 0.6), 0 0 40px rgba(255, 80, 130, 0.3);
+            margin-bottom: 2px;
+            letter-spacing: 0.04em;
+        }
+
+        /* Cuerpo de la carta */
+        .letter-envelope {
+            position: relative;
+            margin: 14px 0;
+            padding: 18px 20px;
+            background: rgba(255, 240, 248, 0.04);
+            border: 1px solid rgba(255, 150, 180, 0.2);
+            border-radius: 16px;
+            box-shadow: inset 0 0 30px rgba(255, 80, 130, 0.04);
+        }
+
+        .letter-envelope::before {
+            content: '"';
+            position: absolute;
+            top: 6px;
+            left: 14px;
+            font-family: Georgia, serif;
+            font-size: 48px;
+            color: rgba(255, 130, 170, 0.18);
+            line-height: 1;
+        }
+
+        .letter-text {
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: 14px;
+            line-height: 1.85;
+            color: rgba(255, 230, 240, 0.9);
+            text-align: left;
+            padding-left: 8px;
+        }
+
+        .letter-text em {
+            color: #ffb8d0;
+            font-style: italic;
+        }
+
+        .letter-sign {
+            text-align: right;
+            margin-top: 14px;
+            font-family: Georgia, serif;
+            font-style: italic;
+            font-size: 13px;
+            color: rgba(255, 180, 200, 0.75);
+        }
+
+        /* Contador romántico */
+        .counter-label-main {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            font-size: 10px;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: rgba(255, 160, 195, 0.65);
+            margin-bottom: 10px;
+        }
+
+        .counter-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 6px;
+        }
+
+        .counter-item {
+            padding: 10px 2px 8px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, rgba(255, 90, 140, 0.1), rgba(255, 60, 110, 0.05));
+            border: 1px solid rgba(255, 130, 170, 0.18);
+            box-shadow: 0 0 12px rgba(255, 80, 130, 0.06);
+        }
+
+        .counter-number {
+            font-size: 20px;
+            font-weight: 700;
+            color: #fff;
+            text-shadow: 0 0 14px rgba(255, 110, 160, 0.7);
+        }
+
+        .counter-unit {
+            font-size: 7.5px;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: rgba(255, 180, 210, 0.6);
+            margin-top: 3px;
+        }
+
+        /* Corazón final animado */
+        .letter-heart-big {
+            font-size: 28px;
+            display: block;
+            margin: 16px auto 0;
+            animation: heartbeat 1.4s ease-in-out infinite;
+            filter: drop-shadow(0 0 10px rgba(255, 80, 140, 0.6));
+        }
+
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            14%       { transform: scale(1.18); }
+            28%       { transform: scale(1); }
+            42%       { transform: scale(1.12); }
+            56%       { transform: scale(1); }
+        }
+    </style>
+</head>
+
+<body>
+
+    <canvas id="c"></canvas>
+
+    <div class="top-image">
+        <img src="https://i.pinimg.com/736x/a7/a1/80/a7a180e8c8f2979245d3df096a235263.jpg" alt="Imagen decorativa" />
+    </div>
+
+    <div class="info">
+        ❤️ Te amo ❤️
+    </div>
+
+    <div class="music-player" aria-label="Reproductor de música">
+        <button id="playBtn" type="button">▶</button>
+        <div class="track">
+            <div class="title">Felices 7 meses amor de mi vida ❤️</div>
+            <input id="progress" class="bar" type="range" min="0" max="1000" value="0" />
+            <div class="time">
+                <span id="currentTime">0:00</span>
+                <span id="duration">0:00</span>
+            </div>
+        </div>
+    </div>
+
+    <audio id="music" preload="auto" loop>
+        <source src="https://github.com/FernandoAxel/M.A.I/raw/refs/heads/main/Milo%20j%20%E2%80%93%20M.A.I.mp3" type="audio/mpeg" />
+    </audio>
+
+    <button id="surpriseBtn" class="surprise-btn" type="button">💌 Toca para tu sorpresa</button>
+
+    <div id="gameOverlay" class="game-overlay hidden">
+        <button id="closeOverlay" class="close-modal" type="button" aria-label="Cerrar">✕</button>
+
+        <div class="game-card">
+            <div id="gameScreen">
+                <h2>Salta y atrapa 7 corazones 💕</h2>
+                <p>Esquiva los murciélagos — ¡tienes 3 vidas!</p>
+                <div class="game-hud">
+                    <div class="lives-display" id="livesDisplay">
+                        <span class="life-icon" id="life0">❤️</span>
+                        <span class="life-icon" id="life1">❤️</span>
+                        <span class="life-icon" id="life2">❤️</span>
+                    </div>
+                    <div>Corazones: <span id="caughtCount">0</span> / 7</div>
+                    <div class="speed-badge" id="speedBadge">⚡ x1</div>
+                </div>
+                <div id="runnerArea" class="runner-area">
+                    <!-- Sol del atardecer -->
+                    <div class="game-sun"></div>
+                    <!-- Nubes rosadas -->
+                    <div class="game-cloud" style="top:18px; animation-duration:22s; animation-delay:0s;   color:#ffb8a0; opacity:0.55;">☁</div>
+                    <div class="game-cloud" style="top:8px;  animation-duration:30s; animation-delay:-12s; color:#ffd4b0; opacity:0.4; font-size:20px;">☁</div>
+                    <div class="game-cloud" style="top:35px; animation-duration:18s; animation-delay:-6s;  color:#ffcca8; opacity:0.45; font-size:22px;">☁</div>
+                    <!-- Texto "Te amo Jenifer" una sola vez en grande -->
+                    <div class="love-scroll-track">
+                        <span class="love-scroll-row">Te amo Jenifer 🌅</span>
+                    </div>
+                    <div class="ground-line"></div>
+                    <div id="player" class="player-sprite"></div>
+                </div>
+                <div id="gameSuccess" class="game-success"></div>
+                <div class="game-hint">🐾 Toca el botón o la pantalla para saltar</div>
+                <button id="jumpBtn" class="jump-btn" type="button">⬆️ SALTAR</button>
+            </div>
+
+            <div id="letterScreen" class="letter-screen">
+
+                <!-- Pétalos decorativos -->
+                <div class="petals-bg">
+                    <span class="petal" style="animation-duration:3.2s; animation-delay:0s;">🌸</span>
+                    <span class="petal" style="animation-duration:2.8s; animation-delay:-1s;">🌷</span>
+                    <span class="petal" style="animation-duration:3.6s; animation-delay:-0.5s;">✿</span>
+                    <span class="petal" style="animation-duration:2.5s; animation-delay:-1.8s;">🌸</span>
+                    <span class="petal" style="animation-duration:3.1s; animation-delay:-0.3s;">🌺</span>
+                    <span class="petal" style="animation-duration:2.9s; animation-delay:-2s;">✿</span>
+                    <span class="petal" style="animation-duration:3.4s; animation-delay:-1.2s;">🌸</span>
+                </div>
+
+                <div class="letter-to">Para mi persona favorita</div>
+                <div class="letter-title">Jenifer 💌</div>
+
+                <div class="letter-divider">❤</div>
+
+                <div class="letter-envelope">
+                    <p class="letter-text">
+                        Hace 7 meses empezó algo que se convirtió en una de mis partes
+                        favoritas del día: <em>tú mi amor</em>.<br><br>
+                        Gracias por las risas tontas, por escucharme incluso cuando
+                        hablo de más, por quedarte en los días difíciles y por hacer
+                        que lo más simple se sienta <em>especial</em>.<br><br>
+                        Esto apenas comienza, y no puedo esperar a sumar muchos
+                        meses más a tu lado. Te amo más de lo que las palabras
+                        pueden decir mi amor.
+                    </p>
+                    <div class="letter-sign">Con todo mi amor Axel✦</div>
+                </div>
+
+                <div class="letter-divider">✦</div>
+
+                <div class="counter-label-main">💞 Llevamos juntos, en vivo</div>
+                <div class="counter-grid">
+                    <div class="counter-item">
+                        <div id="cMonths" class="counter-number">0</div>
+                        <div class="counter-unit">Meses</div>
+                    </div>
+                    <div class="counter-item">
+                        <div id="cDays" class="counter-number">0</div>
+                        <div class="counter-unit">Días</div>
+                    </div>
+                    <div class="counter-item">
+                        <div id="cHours" class="counter-number">0</div>
+                        <div class="counter-unit">Horas</div>
+                    </div>
+                    <div class="counter-item">
+                        <div id="cMinutes" class="counter-number">0</div>
+                        <div class="counter-unit">Min</div>
+                    </div>
+                    <div class="counter-item">
+                        <div id="cSeconds" class="counter-number">0</div>
+                        <div class="counter-unit">Seg</div>
+                    </div>
+                </div>
+
+                <span class="letter-heart-big">❤️</span>
+
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById("c");
+        const ctx = canvas.getContext("2d");
+        const music = document.getElementById("music");
+        const playBtn = document.getElementById("playBtn");
+        const progress = document.getElementById("progress");
+        const currentTime = document.getElementById("currentTime");
+        const duration = document.getElementById("duration");
+
+        const surpriseBtn = document.getElementById("surpriseBtn");
+        const gameOverlay = document.getElementById("gameOverlay");
+        const closeOverlay = document.getElementById("closeOverlay");
+        const gameScreen = document.getElementById("gameScreen");
+        const letterScreen = document.getElementById("letterScreen");
+        const runnerArea = document.getElementById("runnerArea");
+        const player = document.getElementById("player");
+        const caughtCount = document.getElementById("caughtCount");
+        const gameSuccess = document.getElementById("gameSuccess");
+        const speedBadge = document.getElementById("speedBadge");
+
+        const RELATIONSHIP_START = new Date("2025-11-17T00:00:00");
+
+        const HEARTS_TARGET = 7;
+        const MAX_LIVES = 3;
+        let caught = 0;
+        let lives = MAX_LIVES;
+        let counterInterval = null;
+        let invincible = false; // breve invencibilidad tras golpe
+
+        const FRAME = 86;
+        const RUN_FRAMES = [[2,0],[2,1],[2,2],[2,3]];
+        const JUMP_FRAME = [3,1];
+        const WIN_FRAME  = [3,2];
+
+        let rafId = null;
+        let lastTs = 0;
+        let spawnTimer = 0;
+        let runFrameTimer = 0;
+        let runFrameIndex = 0;
+        let entities = [];
+        let gameActive = false;
+
+        let playerY  = 0;
+        let playerVY = 0;
+        let isJumping = false;
+        let scaleX = 1, scaleY = 1; // squash & stretch
+
+        const GRAVITY       = 1600;
+        const JUMP_VELOCITY = -580;
+        let   MOVE_SPEED    = 150;   // aumenta con el tiempo
+
+        function setSpriteFrame(row, col) {
+            player.style.backgroundPosition = `-${col * FRAME}px -${row * FRAME}px`;
+        }
+
+        // --- HUD vidas ---
+        function renderLives() {
+            for (let i = 0; i < MAX_LIVES; i++) {
+                const el = document.getElementById(`life${i}`);
+                if (el) el.classList.toggle("lost", i >= lives);
+            }
+        }
+
+        // --- Squash & stretch ---
+        function applyScale() {
+            player.style.transform = `translateY(${playerY}px) scaleX(${scaleX}) scaleY(${scaleY})`;
+        }
+
+        // --- Partícula de corazón al atrapar ---
+        function spawnParticles(x, y) {
+            for (let i = 0; i < 5; i++) {
+                const p = document.createElement("div");
+                p.textContent = ["❤","✦","·"][i % 3];
+                p.style.cssText = `
+                    position:absolute; left:${x}px; bottom:${y}px;
+                    font-size:${10+Math.random()*8}px; z-index:10;
+                    color:rgba(255,120,180,0.9);
+                    pointer-events:none;
+                    transition: transform 0.6s ease-out, opacity 0.6s ease-out;
+                    transform: translate(0,0);
+                `;
+                runnerArea.appendChild(p);
+                requestAnimationFrame(() => {
+                    const dx = (Math.random()-0.5)*60;
+                    const dy = 30+Math.random()*40;
+                    p.style.transform = `translate(${dx}px, ${dy}px)`;
+                    p.style.opacity = "0";
+                });
+                setTimeout(() => p.remove(), 650);
+            }
+        }
+
+        // --- Game Over overlay ---
+        function showGameOver() {
+            let go = document.getElementById("gameOverScreen");
+            if (!go) {
+                go = document.createElement("div");
+                go.id = "gameOverScreen";
+                go.className = "game-over-msg";
+                go.innerHTML = `
+                    <div class="go-title">💔 ¡Sin vidas!</div>
+                    <div class="go-sub">Atrapaste <span id="goScore">0</span> / 7 corazones</div>
+                    <button class="retry-btn" id="retryBtn">🔄 Intentar de nuevo</button>
+                `;
+                runnerArea.appendChild(go);
+                document.getElementById("retryBtn").addEventListener("click", startGame);
+            }
+            document.getElementById("goScore").textContent = caught;
+            go.style.display = "flex";
+        }
+
+        function hideGameOver() {
+            const go = document.getElementById("gameOverScreen");
+            if (go) go.style.display = "none";
+        }
+
+        let W, H, CX, CY, SCALE;
+        const DPR = Math.min(window.devicePixelRatio || 1, 2);
+        const phrase = "te amo";
+        const points = [];
+        const TOTAL = 150;
+
+        function resize() {
+            W = window.innerWidth; H = window.innerHeight;
+            canvas.width = W * DPR; canvas.height = H * DPR;
+            canvas.style.width = W + "px"; canvas.style.height = H + "px";
+            ctx.setTransform(1,0,0,1,0,0); ctx.scale(DPR, DPR);
+            CX = W/2; CY = H/2 + 20;
+            SCALE = Math.min(W,H) * 0.014;
+            buildPoints();
+        }
+
+        function heart(t) {
+            return {
+                x:  16 * Math.pow(Math.sin(t), 3) * SCALE,
+                y: -(13*Math.cos(t) - 5*Math.cos(2*t) - 2*Math.cos(3*t) - Math.cos(4*t)) * SCALE
+            };
+        }
+
+        function buildPoints() {
+            points.length = 0;
+            for (let i=0; i<TOTAL; i++) {
+                const t = (Math.PI*2*i)/TOTAL;
+                const p = heart(t);
+                points.push({ x: p.x, y: p.y, offset: Math.random()*Math.PI*2 });
+            }
+        }
+
+        function drawWord(word, x, y, time) {
+            const pulse = Math.sin(time*2)*2;
+            ctx.save(); ctx.translate(x, y);
+            const fs = 11 + pulse;
+            for (let s=3; s>=0; s--) {
+                ctx.shadowBlur = s*8;
+                ctx.shadowColor = `rgba(255,80,150,${0.7-s*0.15})`;
+                ctx.font = `${fs+s}px Arial`;
+                ctx.fillStyle = s===0 ? "white" : `rgba(255,100,160,0.35)`;
+                ctx.textAlign = "center"; ctx.textBaseline = "middle";
+                ctx.fillText(word, 0, 0);
+            }
+            ctx.restore();
+        }
+
+        function drawHeartLineGlow() {
+            ctx.beginPath();
+            for (let i=0; i<points.length; i++) {
+                const p = points[i];
+                i===0 ? ctx.moveTo(CX+p.x, CY+p.y) : ctx.lineTo(CX+p.x, CY+p.y);
+            }
+            ctx.closePath();
+            ctx.strokeStyle = "rgba(255,50,120,0.25)";
+            ctx.lineWidth = 2; ctx.shadowBlur = 20; ctx.shadowColor = "#ff4fa0";
+            ctx.stroke();
+        }
+
+        function animate(time=0) {
+            time *= 0.001;
+            ctx.clearRect(0,0,W,H);
+            drawHeartLineGlow();
+            for (let i=0; i<points.length; i++) {
+                const p = points[i];
+                const wave = Math.sin(time*2+p.offset)*4;
+                drawWord(phrase, CX+p.x, CY+p.y+wave, time);
+                if (i%10===0) drawWord(phrase, CX+p.x+8, CY+p.y+wave-6, time);
+            }
+            requestAnimationFrame(animate);
+        }
+
+        function formatTime(s) {
+            if (!Number.isFinite(s)||s<0) return "0:00";
+            return `${Math.floor(s/60)}:${Math.floor(s%60).toString().padStart(2,"0")}`;
+        }
+
+        function spawnEntity() {
+            const isHeart = Math.random() < 0.6;
+            const el = document.createElement("div");
+            const areaWidth = runnerArea.clientWidth;
+            if (isHeart) {
+                el.className = "floating-heart";
+                el.textContent = ["❤️","💖","💕","💗"][Math.floor(Math.random()*4)];
+                const needsJump = Math.random() < 0.55;
+                el.dataset.type = "heart";
+                el.dataset.y = needsJump ? "68" : "14";
+                el.style.bottom = `${38 + Number(el.dataset.y)}px`;
+            } else {
+                el.className = "obstacle";
+                // variedad de obstáculos
+                el.textContent = ["🦇","🦇","👾","🌙"][Math.floor(Math.random()*4)];
+                el.dataset.type = "obstacle";
+            }
+            el.dataset.x = String(areaWidth);
+            el.style.left = `${areaWidth}px`;
+            runnerArea.appendChild(el);
+            entities.push(el);
+        }
+
+        function jump() {
+            if (isJumping || !gameActive) return;
+            isJumping = true;
+            playerVY = JUMP_VELOCITY;
+            // Squash al despegue
+            scaleX = 0.75; scaleY = 1.3;
+            setSpriteFrame(JUMP_FRAME[0], JUMP_FRAME[1]);
+        }
+
+        function flashHit() {
+            if (invincible) return;
+            invincible = true;
+            player.classList.add("hit");
+
+            lives--;
+            renderLives();
+
+            if (lives <= 0) {
+                setTimeout(() => {
+                    gameActive = false;
+                    cancelAnimationFrame(rafId);
+                    player.classList.remove("hit");
+                    showGameOver();
+                }, 300);
+                return;
+            }
+
+            // Parpadeo de invencibilidad
+            let blinks = 0;
+            const blink = setInterval(() => {
+                player.style.opacity = player.style.opacity === "0.3" ? "1" : "0.3";
+                blinks++;
+                if (blinks >= 6) {
+                    clearInterval(blink);
+                    player.style.opacity = "1";
+                    player.classList.remove("hit");
+                    invincible = false;
+                }
+            }, 120);
+        }
+
+        let gameTime = 0; // segundos jugados, para dificultad
+
+        function gameLoop(ts) {
+            if (!gameActive) return;
+            if (!lastTs) lastTs = ts;
+            const dt = Math.min((ts - lastTs) / 1000, 0.05);
+            lastTs = ts;
+            gameTime += dt;
+
+            // Dificultad progresiva: aumenta velocidad cada 8 corazones atrapados
+            const speedLevel = 1 + Math.floor(caught / 3) * 0.25;
+            MOVE_SPEED = 150 * speedLevel;
+            speedBadge.textContent = `⚡ x${speedLevel.toFixed(2)}`;
+
+            // Física del salto con squash & stretch
+            if (isJumping) {
+                playerVY += GRAVITY * dt;
+                playerY  += playerVY * dt;
+
+                // En el aire: estirar hacia arriba
+                const airT = Math.max(0, -playerVY / Math.abs(JUMP_VELOCITY));
+                scaleX = 0.85 + airT * 0.1;
+                scaleY = 1.0 + airT * 0.2;
+
+                if (playerY >= 0) {
+                    playerY  = 0;
+                    playerVY = 0;
+                    isJumping = false;
+                    // Squash al aterrizar
+                    scaleX = 1.3; scaleY = 0.7;
+                    setTimeout(() => { scaleX=1; scaleY=1; applyScale(); }, 80);
+                }
+                applyScale();
+            } else {
+                // Recuperar escala normal suavemente
+                scaleX += (1 - scaleX) * 0.3;
+                scaleY += (1 - scaleY) * 0.3;
+                applyScale();
+
+                runFrameTimer += dt;
+                if (runFrameTimer > 0.085) {
+                    runFrameTimer = 0;
+                    runFrameIndex = (runFrameIndex + 1) % RUN_FRAMES.length;
+                    const f = RUN_FRAMES[runFrameIndex];
+                    setSpriteFrame(f[0], f[1]);
+                }
+            }
+
+            const playerLeft  = player.offsetLeft;
+            const playerRight = playerLeft + player.offsetWidth * 0.6; // hitbox más justa
+            const jumpHeight  = -playerY;
+
+            for (let i = entities.length - 1; i >= 0; i--) {
+                const el = entities[i];
+                const x = Number(el.dataset.x) - MOVE_SPEED * dt;
+                el.dataset.x = String(x);
+                el.style.left = `${x}px`;
+
+                const elWidth = el.offsetWidth || 22;
+
+                if (x + elWidth < 0) {
+                    el.remove(); entities.splice(i, 1); continue;
+                }
+
+                // Hitbox más amable: reducir zona de colisión
+                const hitLeft  = x + elWidth * 0.2;
+                const hitRight = x + elWidth * 0.8;
+                const overlapsX = hitLeft < playerRight && hitRight > playerLeft + player.offsetWidth * 0.2;
+
+                if (overlapsX && !el.dataset.done) {
+                    if (el.dataset.type === "heart") {
+                        const heartH = Number(el.dataset.y);
+                        if (heartH <= 18 || jumpHeight > 24) {
+                            el.dataset.done = "1";
+                            el.classList.add("caught");
+                            caught++;
+                            caughtCount.textContent = caught;
+                            spawnParticles(x, Number(el.style.bottom));
+                            setTimeout(() => el.remove(), 300);
+                            entities.splice(i, 1);
+                            if (caught >= HEARTS_TARGET) finishGame();
+                        }
+                    } else if (jumpHeight < 28) {
+                        el.dataset.done = "1";
+                        flashHit();
+                    }
+                }
+            }
+
+            // Intervalo de spawn se reduce con la velocidad
+            const spawnInterval = Math.max(0.7, 1.2 - caught * 0.04) + Math.random() * 0.5;
+            spawnTimer += dt;
+            if (spawnTimer > spawnInterval && caught < HEARTS_TARGET) {
+                spawnTimer = 0;
+                spawnEntity();
+            }
+
+            rafId = requestAnimationFrame(gameLoop);
+        }
+
+        function finishGame() {
+            gameActive = false;
+            cancelAnimationFrame(rafId);
+            setSpriteFrame(WIN_FRAME[0], WIN_FRAME[1]);
+            gameSuccess.textContent = "¡Lo lograste! Abriendo tu carta... 💌";
+            setTimeout(() => {
+                entities.forEach(el => el.remove()); entities = [];
+                gameScreen.style.display = "none";
+                letterScreen.classList.add("visible");
+                startCounter();
+            }, 1100);
+        }
+
+        function startGame() {
+            caught = 0; lives = MAX_LIVES; gameTime = 0;
+            caughtCount.textContent = "0";
+            gameSuccess.textContent = "";
+            gameScreen.style.display = "block";
+            letterScreen.classList.remove("visible");
+            hideGameOver();
+            renderLives();
+
+            entities.forEach(el => el.remove()); entities = [];
+
+            playerY = 0; playerVY = 0; isJumping = false;
+            scaleX = 1; scaleY = 1; invincible = false;
+            MOVE_SPEED = 150;
+            player.style.opacity = "1";
+            player.style.transform = "translateY(0px)";
+            runFrameIndex = 0;
+            setSpriteFrame(RUN_FRAMES[0][0], RUN_FRAMES[0][1]);
+
+            spawnTimer = 0; lastTs = 0; gameActive = true;
+            cancelAnimationFrame(rafId);
+            rafId = requestAnimationFrame(gameLoop);
+        }
+
+        // Calcula meses/días/horas/min/seg transcurridos respetando el calendario real
+        function getElapsed(start, now) {
+    let diff = now - start;
+
+    const totalDays = Math.floor(diff / (1000 * 60 * 60 * 24));
+
+    const months = Math.floor(totalDays / 30.437); // promedio real
+    const days = totalDays;
+
+    diff -= totalDays * 86400000;
+
+    const hours = Math.floor((now - start) / 3600000) % 24;
+    const minutes = Math.floor((now - start) / 60000) % 60;
+    const seconds = Math.floor((now - start) / 1000) % 60;
+
+    return { months, days, hours, minutes, seconds };
+}
+
+        function updateCounter() {
+            const elapsed = getElapsed(RELATIONSHIP_START, new Date());
+
+            document.getElementById("cMonths").textContent = elapsed.months;
+            document.getElementById("cDays").textContent = elapsed.days;
+            document.getElementById("cHours").textContent = elapsed.hours;
+            document.getElementById("cMinutes").textContent = elapsed.minutes;
+            document.getElementById("cSeconds").textContent = elapsed.seconds;
+        }
+
+        function startCounter() {
+            updateCounter();
+            clearInterval(counterInterval);
+            counterInterval = setInterval(updateCounter, 1000);
+        }
+
+        function openOverlay() {
+            gameOverlay.classList.remove("hidden");
+            startGame();
+        }
+
+        function closeOverlayFn() {
+            gameOverlay.classList.add("hidden");
+            clearInterval(spawnInterval);
+        }
+
+        playBtn.addEventListener("click", async () => {
+            if (music.paused) {
+                try {
+                    await music.play();
+                    playBtn.textContent = "❚❚";
+                } catch (error) {
+                    playBtn.textContent = "▶";
+                }
+            } else {
+                music.pause();
+                playBtn.textContent = "▶";
+            }
+        });
+
+        music.addEventListener("loadedmetadata", () => {
+            duration.textContent = formatTime(music.duration);
+        });
+
+        music.addEventListener("timeupdate", () => {
+            currentTime.textContent = formatTime(music.currentTime);
+
+            if (Number.isFinite(music.duration) && music.duration > 0) {
+                progress.value = Math.floor((music.currentTime / music.duration) * 1000);
+            }
+        });
+
+        progress.addEventListener("input", () => {
+            if (Number.isFinite(music.duration) && music.duration > 0) {
+                music.currentTime = (progress.value / 1000) * music.duration;
+            }
+        });
+
+        music.addEventListener("play", () => {
+            playBtn.textContent = "❚❚";
+        });
+
+        music.addEventListener("pause", () => {
+            playBtn.textContent = "▶";
+        });
+
+        music.addEventListener("ended", () => {
+            playBtn.textContent = "▶";
+        });
+
+        surpriseBtn.addEventListener("click", openOverlay);
+        closeOverlay.addEventListener("click", closeOverlayFn);
+
+        // --- Controles de salto ---
+        const jumpBtn = document.getElementById("jumpBtn");
+
+        // Botón dedicado de salto
+        jumpBtn.addEventListener("click", jump);
+
+        // Toque/click en el área de juego también salta
+        runnerArea.addEventListener("click", jump);
+        runnerArea.addEventListener("touchstart", (e) => {
+            e.preventDefault();
+            jump();
+        }, { passive: false });
+
+        // Teclado: Espacio y flecha arriba
+        window.addEventListener("keydown", (e) => {
+            if (e.code === "Space" || e.code === "ArrowUp") {
+                e.preventDefault();
+                jump();
+            }
+        });
+
+        window.addEventListener("resize", resize);
+
+        resize();
+        animate();
+
+        music.play().then(() => {
+            playBtn.textContent = "❚❚";
+        }).catch(() => {
+            playBtn.textContent = "▶";
+        });
+    </script>
+
+</body>
+</html>
